@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Macku Services — Warzone & Comunidad</title>
+  <link rel="icon" type="image/jpeg" href="GEM_PHOTO_6D360241-1B06-4BDE-A747-9FCD39CB4E3A_L0_001_recent_photo_67FF5E84-1CD7-43BB-81B7-5F157B3FA45D.jpg" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --bg-secondary: #0d121f;
+      --surface: rgba(16, 22, 38, 0.78);
+      --surface-hover: rgba(24, 34, 58, 0.92);
+      --border: rgba(120, 160, 255, 0.18);
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --success: #22c55e;
+      --grid-color: rgba(56, 189, 248, 0.08);
+      --orb-1: rgba(56, 189, 248, 0.22);
+      --orb-2: rgba(129, 140, 248, 0.2);
+      --orb-3: rgba(34, 197, 94, 0.12);
+    }
+
+    body.light-theme {
+      --bg: #f4f7fc;
+      --bg-secondary: #e8eef9;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-hover: rgba(255, 255, 255, 0.98);
+      --border: rgba(30, 58, 138, 0.15);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-glow: rgba(2, 132, 199, 0.22);
+      --success: #16a34a;
+      --grid-color: rgba(2, 132, 199, 0.08);
+      --orb-1: rgba(2, 132, 199, 0.14);
+      --orb-2: rgba(79, 70, 229, 0.12);
+      --orb-3: rgba(22, 163, 74, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    /* Fondo animado en capas */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .grid-plane {
+      position: absolute;
+      inset: -40%;
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: perspective(750px) rotateX(55deg) translateY(0);
+      animation: gridDrift 18s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      0% {
+        transform: perspective(750px) rotateX(55deg) translateY(0);
+      }
+      100% {
+        transform: perspective(750px) rotateX(55deg) translateY(56px);
+      }
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      transition: transform 0.25s ease-out;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: var(--orb-1);
+      top: -120px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      background: var(--orb-2);
+      bottom: -140px;
+      right: -100px;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      background: var(--orb-3);
+      top: 40%;
+      left: 55%;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      background: rgba(10, 15, 28, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.light-theme header {
+      background: rgba(244, 247, 252, 0.78);
+    }
+
+    .nav-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.45rem 0.7rem;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .btn-sm {
+      padding: 0.48rem 0.85rem;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    /* Secciones */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    section {
+      padding-top: 4.5rem;
+    }
+
+    .hero {
+      padding-top: 4rem;
+      padding-bottom: 2rem;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1.1rem;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.25); }
+    }
+
+    h1.hero-title {
+      font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, var(--text) 15%, var(--accent) 55%, var(--accent-2) 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin-bottom: 1.65rem;
+      max-width: 58ch;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+
+    .status-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.1rem;
+    }
+
+    .perf-box {
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      margin: 1rem 0;
+    }
+
+    body.light-theme .perf-box {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .meter-bar {
+      height: 10px;
+      width: 100%;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.6rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 98%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .section-header {
+      margin-bottom: 1.8rem;
+    }
+
+    .section-tag {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+    }
+
+    .lead-statement {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text);
+      padding: 1.1rem 1.35rem;
+      border-left: 4px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 14px 14px 0;
+      margin-bottom: 1.6rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .expand-card {
+      cursor: pointer;
+    }
+
+    .expand-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .expand-card h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .expand-icon {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: transform 0.25s ease;
+    }
+
+    .expand-card.open .expand-icon {
+      transform: rotate(45deg);
+    }
+
+    .expand-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, margin-top 0.35s ease;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .expand-card.open .expand-body {
+      max-height: 240px;
+      margin-top: 0.85rem;
+    }
+
+    /* Discord section */
+    .discord-card {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .discord-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .discord-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(88, 101, 242, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+
+    .invite-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      word-break: break-all;
+    }
+
+    body.light-theme .invite-box {
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .discord-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .live-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid var(--border);
+    }
+
+    body.light-theme .metric-row {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.6rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .option-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin: 0.85rem 0 1.25rem;
+    }
+
+    .mode-btn {
+      padding: 0.6rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .mode-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .toast {
+      background: var(--bg-secondary);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 0.8rem 1.1rem;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      font-weight: 600;
+      font-size: 0.9rem;
+      animation: toastIn 0.25s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .discord-card,
+      .about-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        padding: 1rem 1.5rem;
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border);
+        gap: 0.9rem;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer">
+    <div class="grid-plane"></div>
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
+  </div>
+  <canvas id="particles-canvas"></canvas>
+
+  <header>
+    <div class="nav-container">
+      <a href="#inicio" class="brand">
+        <img src="GEM_PHOTO_6D360241-1B06-4BDE-A747-9FCD39CB4E3A_L0_001_recent_photo_67FF5E84-1CD7-43BB-81B7-5F157B3FA45D.jpg" alt="Macku Services" class="brand-icon" />
+        <span>Macku Services</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#inicio">Inicio</a>
+        <a href="#sobre-nosotros">Sobre Nosotros</a>
+        <a href="#discord">Discord</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary btn-sm" id="themeBtn" type="button">Tema Claro</button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menú">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div>
+        <div class="pill">
+          <span class="dot-live"></span>
+          <span>Macku Services • Activo</span>
+        </div>
+        <h1 class="hero-title">Domina todas tus partidas de Warzone con el mejor chetito del momento</h1>
+        <p class="hero-sub">
+          Accede a herramientas rápidas, configuraciones ajustables y atención directa en nuestra comunidad de Discord para rendir al máximo en cada encuentro.
+        </p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary" id="openModalBtn" type="button">Configurar Perfil</button>
+          <a href="#discord" class="btn btn-secondary">Ir a Discord</a>
+          <a href="#sobre-nosotros" class="btn btn-secondary">Sobre Nosotros</a>
+        </div>
+      </div>
+
+      <aside class="glass-card">
+        <div class="status-panel-header">
+          <strong>Monitor de Rendimiento</strong>
+          <span class="discord-badge">EN VIVO</span>
+        </div>
+        <p style="color: var(--muted); font-size: 0.92rem;">
+          Simula el nivel de respuesta y precisión de tu configuración actual.
+        </p>
+        <div class="perf-box">
+          <div style="display:flex; justify-content:space-between; font-size:0.9rem; font-weight:700;">
+            <span>Índice de Rendimiento</span>
+            <span id="perfValue">98%</span>
+          </div>
+          <div class="meter-bar">
+            <div class="meter-fill" id="perfBar"></div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" id="testPerfBtn" type="button" style="width:100%;">
+          Probar Rendimiento
+        </button>
+      </aside>
+    </section>
+
+    <section id="sobre-nosotros">
+      <div class="section-header">
+        <span class="section-tag">Sobre Nosotros</span>
+        <h2 class="section-title">Quiénes somos y qué buscamos</h2>
+      </div>
+
+      <p class="lead-statement">
+        Somos un grupo de personas que busca darte lo mejor para que ganes en todas tus partidas
+      </p>
+
+      <div class="stats-grid" id="statsGrid">
+        <div class="glass-card">
+          <div class="stat-number" data-target="68">68</div>
+          <div class="stat-label">Jugadores en la comunidad</div>
+        </div>
+        <div class="glass-card">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Estabilidad del servicio</div>
+        </div>
+        <div class="glass-card">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Servicio continuo</div>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <article class="glass-card expand-card open" onclick="toggleCard(this)">
+          <div class="expand-card-top">
+            <h3>Nuestra Misión</h3>
+            <span class="expand-icon">+</span>
+          </div>
+          <div class="expand-body">
+            Estar enfocado en que ustedes ganes sus partidas y jueguen como los mejores jugadores.
+          </div>
+        </article>
+
+        <article class="glass-card expand-card" onclick="toggleCard(this)">
+          <div class="expand-card-top">
+            <h3>Atención y Comunidad</h3>
+            <span class="expand-icon">+</span>
+          </div>
+          <div class="expand-body">
+            Centralizamos soporte, avisos, configuraciones y ayuda directa dentro de nuestro servidor oficial de Discord para que nunca juegues sin respaldo.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="discord">
+      <div class="section-header">
+        <span class="section-tag">Contacto Oficial</span>
+        <h2 class="section-title">Conecta con Macku Services en Discord</h2>
+      </div>
+
+      <div class="glass-card discord-card">
+        <div>
+          <div class="discord-brand-row">
+            <img src="GEM_PHOTO_6D360241-1B06-4BDE-A747-9FCD39CB4E3A_L0_001_recent_photo_67FF5E84-1CD7-43BB-81B7-5F157B3FA45D.jpg" alt="Macku Services Icon" class="brand-icon" />
+            <div>
+              <span class="discord-badge">CANAL OFICIAL</span>
+              <h3 style="margin-top:0.25rem; font-size:1.25rem;">Servidor de Discord</h3>
+            </div>
+          </div>
+
+          <p style="color: var(--muted); line-height: 1.6;">
+            Todo el contacto, soporte y novedades se gestionan directamente en nuestro canal de Discord. Copia el enlace o entra al servidor con un clic.
+          </p>
+
+          <div class="invite-box">
+            <span id="discordLinkText">https://discord.gg/erqpmtuH4</span>
+            <button class="btn btn-secondary btn-sm" id="copyInviteBtn" type="button">Copiar</button>
+          </div>
+
+          <div class="discord-actions">
+            <a
+              href="https://discord.gg/erqpmtuH4"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+              id="joinDiscordBtn"
+            >
+              Unirse al Discord
+            </a>
+            <button class="btn btn-secondary" id="pingDiscordBtn" type="button">
+              Notificar Entrada
+            </button>
+          </div>
+        </div>
+
+        <div class="live-metrics">
+          <div class="metric-row">
+            <span style="color: var(--muted); font-weight: 600;">Canal de Contacto</span>
+            <strong>Discord Oficial</strong>
+          </div>
+          <div class="metric-row">
+            <span style="color: var(--muted); font-weight: 600;">Estado</span>
+            <strong style="color: var(--success);">Disponible</strong>
+          </div>
+          <div class="metric-row">
+            <span style="color: var(--muted); font-weight: 600;">Invitación</span>
+            <strong>erqpmtuH4</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-brand">
+      <img src="GEM_PHOTO_6D360241-1B06-4BDE-A747-9FCD39CB4E3A_L0_001_recent_photo_67FF5E84-1CD7-43BB-81B7-5F157B3FA45D.jpg" alt="Macku Services" class="brand-icon" style="width:28px; height:28px;" />
+      <span>Macku Services</span>
+    </div>
+    <div>Contacto exclusivo por Discord • https://discord.gg/erqpmtuH4</div>
+  </footer>
+
+  <!-- Modal Interactivo -->
+  <div class="modal-backdrop" id="configModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="modalTitle" style="font-size:1.2rem;">Configuración Rápida</h3>
+        <button class="btn btn-secondary btn-sm" id="closeModalBtn" type="button">✕</button>
+      </div>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0.45rem;">
+        Elige un estilo de juego para ajustar el medidor de rendimiento:
+      </p>
+
+      <div class="option-group" id="modeOptions">
+        <button type="button" class="mode-btn selected" data-score="94">Agresivo</button>
+        <button type="button" class="mode-btn" data-score="89">Táctico</button>
+        <button type="button" class="mode-btn" data-score="97">Competitivo</button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button class="btn btn-secondary" id="cancelModalBtn" type="button">Cerrar</button>
+        <button class="btn btn-primary" id="applyModalBtn" type="button">Aplicar Ajuste</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const DISCORD_URL = "https://discord.gg/erqpmtuH4";
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // Menú móvil
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    menuToggle.addEventListener("click", () => {
+      navLinks.classList.toggle("open");
+    });
+    navLinks.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
+
+    // Tema claro / oscuro
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("light-theme");
+      const isLight = document.body.classList.contains("light-theme");
+      themeBtn.textContent = isLight ? "Tema Oscuro" : "Tema Claro";
+      showToast(isLight ? "Tema claro activado" : "Tema oscuro activado");
+    });
+
+    // Medidor de rendimiento
+    const perfValue = document.getElementById("perfValue");
+    const perfBar = document.getElementById("perfBar");
+    const testPerfBtn = document.getElementById("testPerfBtn");
+
+    function setPerformance(score) {
+      const clamped = Math.max(65, Math.min(100, score));
+      perfValue.textContent = `${clamped}%`;
+      perfBar.style.width = `${clamped}%`;
+    }
+
+    testPerfBtn.addEventListener("click", () => {
+      const randomScore = 98;
+      setPerformance(randomScore);
+      showToast(`Prueba completada: rendimiento al ${randomScore}%`);
+    });
+
+    // Contadores animados
+    let countersStarted = false;
+    const statsSection = document.getElementById("statsGrid");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !countersStarted) {
+            countersStarted = true;
+            document.querySelectorAll(".stat-number").forEach((el) => {
+              if (!el.dataset.target) return;
+              const target = Number(el.dataset.target || 0);
+              let current = 0;
+              const step = Math.max(1, Math.ceil(target / 45));
+              const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                  el.textContent = target.toLocaleString("es-MX");
+                  clearInterval(timer);
+                } else {
+                  el.textContent = current.toLocaleString("es-MX");
+                }
+              }, 24);
+            });
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(statsSection);
+
+    // Tarjetas expandibles
+    function toggleCard(card) {
+      card.classList.toggle("open");
+    }
+
+    // Modal configurador
+    const configModal = document.getElementById("configModal");
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const applyModalBtn = document.getElementById("applyModalBtn");
+    let selectedScore = 94;
+
+    openModalBtn.addEventListener("click", () => configModal.classList.add("active"));
+    closeModalBtn.addEventListener("click", () => configModal.classList.remove("active"));
+    cancelModalBtn.addEventListener("click", () => configModal.classList.remove("active"));
+    configModal.addEventListener("click", (e) => {
+      if (e.target === configModal) configModal.classList.remove("active");
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedScore = Number(btn.dataset.score);
+      });
+    });
+
+    applyModalBtn.addEventListener("click", () => {
+      setPerformance(selectedScore);
+      configModal.classList.remove("active");
+      showToast(`Ajuste aplicado (${selectedScore}%)`);
+    });
+
+    // Copiar enlace y acciones de Discord
+    const copyInviteBtn = document.getElementById("copyInviteBtn");
+    const joinDiscordBtn = document.getElementById("joinDiscordBtn");
+    const pingDiscordBtn = document.getElementById("pingDiscordBtn");
+
+    async function copyDiscordLink() {
+      try {
+        await navigator.clipboard.writeText(DISCORD_URL);
+        showToast("Enlace de Discord copiado al portapapeles");
+      } catch {
+        showToast(`Enlace: ${DISCORD_URL}`);
+      }
+    }
+
+    copyInviteBtn.addEventListener("click", copyDiscordLink);
+    joinDiscordBtn.addEventListener("click", () => {
+      showToast("Abriendo canal de Discord de Macku Services...");
+    });
+    pingDiscordBtn.addEventListener("click", () => {
+      copyDiscordLink();
+      showToast("Listo para unirte a https://discord.gg/erqpmtuH4");
+    });
+
+    // Paralaje de orbes
+    const orb1 = document.getElementById("orb1");
+    const orb2 = document.getElementById("orb2");
+    window.addEventListener("mousemove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 34;
+      const y = (e.clientY / window.innerHeight - 0.5) * 34;
+      orb1.style.transform = `translate(${x}px, ${y}px)`;
+      orb2.style.transform = `translate(${-x}px, ${-y}px)`;
+    });
+
+    // Partículas en canvas
+    const canvas = document.getElementById("particles-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initParticles() {
+      const count = Math.min(55, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        alpha: Math.random() * 0.55 + 0.2
+      }));
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isLight = document.body.classList.contains("light-theme");
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = isLight
+          ? `rgba(2, 132, 199, ${p.alpha * 0.7})`
+          : `rgba(56, 189, 248, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    resizeCanvas();
+    initParticles();
+    drawParticles();
+  </script>
+</body>
+</html>
